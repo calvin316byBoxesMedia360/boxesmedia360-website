@@ -168,7 +168,10 @@ function Grabador({ db }: { db: Firestore }) {
   const [filter, setFilter] = useState<'todos' | Estado>('todos');
   const [confirmDel, setConfirmDel] = useState<string | null>(null);
   const urlRef = useRef<HTMLInputElement>(null);
-  const hasWebNFC = typeof window !== 'undefined' && 'NDEFReader' in window;
+  // Web NFC solo funciona en una pestaña normal de Chrome para Android (no dentro de otra app ni de un iframe).
+  const inFrame = (() => { try { return window.self !== window.top; } catch { return true; } })();
+  const hasWebNFC = typeof window !== 'undefined' && 'NDEFReader' in window && !inFrame;
+  const canShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function';
 
   const chip = chipOf(tipo);
   const cap = CAP[chip];
@@ -214,6 +217,7 @@ function Grabador({ db }: { db: Firestore }) {
     if (name === 'NotSupportedError') return 'Este teléfono no tiene NFC o está apagado en Ajustes → Dispositivos conectados → NFC.';
     if (name === 'NetworkError') return 'Se perdió el contacto con el chip. Mantenlo quieto contra el teléfono y reintenta.';
     if (name === 'AbortError') return 'Tiempo agotado: no se detectó ningún chip.';
+    if (name === 'InvalidStateError') return 'Chrome no deja usar NFC en esta vista. Abre boxesmedia360.com/nfc directo en Chrome (no desde otra app), con la pantalla encendida, y reintenta.';
     return `No se pudo usar NFC (${name || 'error'}). Usa NFC Tools como respaldo.`;
   }
   async function writeNfc() {
@@ -227,6 +231,12 @@ function Grabador({ db }: { db: Firestore }) {
       await save('grabado');
     } catch (e) { setAction({ text: nfcErr(e), kind: 'bad' }); }
     finally { clearTimeout(t); }
+  }
+  async function share() {
+    try { await navigator.share({ url, text: url }); }
+    catch (e) {
+      if ((e as { name?: string })?.name !== 'AbortError') setAction({ text: 'No se pudo abrir el menú de compartir. Usa Copiar URL.', kind: 'warn' });
+    }
   }
   async function readNfc() {
     if (!window.NDEFReader) return;
@@ -294,6 +304,7 @@ function Grabador({ db }: { db: Firestore }) {
         <div className="flex flex-wrap gap-2">
           {hasWebNFC && <button className={btnPrimary} disabled={!fits} onClick={writeNfc}>Grabar con este teléfono</button>}
           <button className={hasWebNFC ? btn : btnPrimary} disabled={!url} onClick={() => copy(url)}>{copied ? 'Copiado' : 'Copiar URL'}</button>
+          {!hasWebNFC && canShare && <button className={btn} disabled={!fits} onClick={share}>Enviar a NFC Tools</button>}
           <button className={btn} disabled={!fits} onClick={() => save('pendiente')}>Guardar en inventario</button>
           {hasWebNFC && <button className={btn} onClick={readNfc}>Leer un chip</button>}
         </div>
@@ -312,7 +323,7 @@ function Grabador({ db }: { db: Firestore }) {
           </ol>
         ) : (
           <ol className="list-decimal space-y-2 pl-5 text-sm text-gray-300">
-            <li>Este navegador no puede grabar NFC. Para grabar directo, abre esta página en <b>Chrome para Android</b>.</li>
+            <li>Este navegador no puede grabar NFC. Para grabar directo, abre esta página en <b>Chrome para Android</b>. Si llegaste desde otra app (WhatsApp, Claude, correo), toca el menú <b>⋮</b> → <b>Abrir en Chrome</b>.</li>
             <li>Si no, copia la URL y abre <b>NFC Tools</b> → <b>Escribir</b> → <b>Añadir un registro</b> → <b>URL / URI</b>.</li>
             <li>Pega la URL (si la app muestra «https://» aparte, pega solo lo que sigue) y toca <b>Escribir</b>.</li>
             <li>Acerca el chip. iPhone: borde superior. Android: centro de la parte trasera.</li>

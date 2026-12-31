@@ -6,6 +6,15 @@
 
 ---
 
+## [2026-12-31] — Grabador NFC: aviso de InvalidStateError y respaldo con NFC Tools
+
+**Por:** Calvin (con Claude)
+
+- En el artefacto de Claude, "Grabar con este teléfono" falló con `InvalidStateError` porque Web NFC solo funciona en una pestaña normal de Chrome para Android, no dentro de otra app ni de un iframe.
+- `/nfc` ahora detecta si está dentro de un iframe, explica el `InvalidStateError` y, cuando no hay Web NFC, ofrece **Enviar a NFC Tools** (menú de compartir) y el paso **⋮ → Abrir en Chrome**.
+
+---
+
 ## [2026-11-16] — Grabador NFC privado en `/nfc` + medidas de seguridad
 
 **Por:** Calvin (con Claude)
