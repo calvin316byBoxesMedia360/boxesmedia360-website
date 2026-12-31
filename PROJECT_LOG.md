@@ -12,6 +12,7 @@
 
 - En el artefacto de Claude, "Grabar con este teléfono" falló con `InvalidStateError` porque Web NFC solo funciona en una pestaña normal de Chrome para Android, no dentro de otra app ni de un iframe.
 - `/nfc` ahora detecta si está dentro de un iframe, explica el `InvalidStateError` y, cuando no hay Web NFC, ofrece **Enviar a NFC Tools** (menú de compartir) y el paso **⋮ → Abrir en Chrome**.
+- Dependencias: `websocket-driver` 0.7.5 → 0.8.3 (y `websocket-extensions` 0.1.4 → 0.3.0) en `package-lock.json`, solo para cerrar el aviso **crítico** de `npm audit` que frenaba el Build. Quedan 8 avisos altos y 1 moderado (firebase/grpc, react-router, ws, es-toolkit, i18next) para revisar aparte.
 
 ---
 
