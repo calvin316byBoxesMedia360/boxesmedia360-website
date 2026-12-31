@@ -6,6 +6,30 @@
 
 ---
 
+## [2026-12-31] — Grabador NFC: aviso de InvalidStateError y respaldo con NFC Tools
+
+**Por:** Calvin (con Claude)
+
+- En el artefacto de Claude, "Grabar con este teléfono" falló con `InvalidStateError` porque Web NFC solo funciona en una pestaña normal de Chrome para Android, no dentro de otra app ni de un iframe.
+- `/nfc` ahora detecta si está dentro de un iframe, explica el `InvalidStateError` y, cuando no hay Web NFC, ofrece **Enviar a NFC Tools** (menú de compartir) y el paso **⋮ → Abrir en Chrome**.
+- Dependencias: `websocket-driver` 0.7.5 → 0.8.3 (y `websocket-extensions` 0.1.4 → 0.3.0) en `package-lock.json`, solo para cerrar el aviso **crítico** de `npm audit` que frenaba el Build. Quedan 8 avisos altos y 1 moderado (firebase/grpc, react-router, ws, es-toolkit, i18next) para revisar aparte.
+
+---
+
+## [2026-11-16] — Grabador NFC privado en `/nfc` + medidas de seguridad
+
+**Por:** Calvin (con Claude)
+
+- Nueva herramienta privada `boxesmedia360.com/nfc` (no aparece en menú ni sitemap; `noindex` y `Disallow` en robots.txt). Port del artefacto "Grabador NFC BoxesMedia360".
+- Graba chips directo desde **Chrome en Android** (Web NFC), lee chips, valida capacidad NTAG213/215/216 y guarda el inventario en Firestore (`nfc_tags`).
+- **Login:** Firebase Auth con correo y contraseña. **Autorización:** solo usuarios con documento `nfc_admins/{uid}` (se crea a mano en la consola). El candado real está en `firestore.rules`, con validación de cada campo.
+- Firebase se carga solo en `/nfc` (chunk aparte); el sitio público no lo descarga. La configuración web se lee de `/__/firebase/init.json` (Firebase Hosting) o de variables `VITE_FIREBASE_*`.
+- CSP: `connect-src` ahora permite identitytoolkit, securetoken y firestore.googleapis.com. `/nfc` con `Cache-Control: no-store`.
+- Repo: `CODEOWNERS`, Dependabot (npm + Actions), workflow con `concurrency`, `timeout`, `persist-credentials: false`, `npm audit` (críticas), revisión de secretos/sourcemaps en el build y entorno `production` para el deploy.
+- Pendiente manual en Firebase/GitHub: ver la descripción del PR.
+
+---
+
 ## [2026-10-14] — Un solo portafolio: el sitio puede leer el portal (interruptor `local`/`portal`)
 
 **Por:** Calvin (con Claude)
